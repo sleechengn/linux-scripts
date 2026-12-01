@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 set -x
+if [ ! $EUID -eq 0 ]; then
+    if command -v sudo > /dev/null 2>&1; then
+        exec sudo $0 $*
+    else
+        exit 1
+    fi
+fi
 USBID=$1
 if [ ! "$(command -v dialog)" ]; then
     apt install -y dialog
