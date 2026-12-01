@@ -35,8 +35,11 @@ if systemctl cat $ServiceN > /dev/null 2>&1; then
     systemctl stop $ServiceN
     systemctl disable $ServiceN
 fi
-
-ServiceFile=/etc/systemd/system/$ServiceN.service
+HOME=$(getent passwd $UserName|awk -F : '{print $6}')
+GROUPN=$(id -g $UserName)
+mkdir -p $HOME/.config/systemd/user
+chown -R $UserName:$GROUPN $HOME/.config
+ServiceFile=$HOME/.config/systemd/user/$ServiceN.service
 ScriptFile=/opt/boot/$ServiceN
 
 if [ -e "$ScriptFile" ]; then
