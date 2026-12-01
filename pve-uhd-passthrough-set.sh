@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 set -x
+if [ ! $EUID -eq 0 ]; then
+    if command -v sudo > /dev/null 2>&1; then
+        exec sudo $0 $*
+    else
+        exit 1
+    fi
+fi
 if [ "$1" ]; then
         VMID=$1
         EVDEV_MOUSE=$(find /dev/input/by-path|grep usb|grep event-mouse|head -n 1)
