@@ -22,6 +22,11 @@ if [ ! $ERR -eq 0 ] || [ ! "$ServiceN" ]; then
     exit 1
 fi
 
+if systemctl cat $ServiceN > /dev/null 2>&1; then
+    systemctl stop $ServiceN
+    systemctl disable $ServiceN
+fi
+
 ServiceFile=/etc/systemd/system/$ServiceN.service
 ScriptFile=/opt/boot/$ServiceN
 
