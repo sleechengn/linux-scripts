@@ -54,7 +54,6 @@ rm -rf $default_file
 if [ ! $? -eq 0 ] || [ ! "$SCRIPT" ]; then
     exit 1
 fi
-echo $SCRIPT
 mkdir -p /opt/boot
 if [ ! -e "$ScriptFile" ]; then
 cat > $ScriptFile <<EOF

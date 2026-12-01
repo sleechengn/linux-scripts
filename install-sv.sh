@@ -7,13 +7,11 @@ if [ ! $EUID -eq 0 ]; then
         exit 1
     fi
 fi
-
 if ! command -v dialog > /dev/null 2>&1; then
     if command -v apt > /dev/null 2>&1; then
         apt install -y dialog
     fi
 fi
-
 ServiceN=$(dialog --title "service" \
                    --inputbox "service:" 8 45 "" \
                    3>&1 1>&2 2>&3)
@@ -21,15 +19,12 @@ ERR=$?
 if [ ! $ERR -eq 0 ] || [ ! "$ServiceN" ]; then
     exit 1
 fi
-
 if systemctl cat $ServiceN > /dev/null 2>&1; then
     systemctl stop $ServiceN
     systemctl disable $ServiceN
 fi
-
 ServiceFile=/etc/systemd/system/$ServiceN.service
 ScriptFile=/opt/boot/$ServiceN
-
 if [ -e "$ScriptFile" ]; then
     default_file=$ScriptFile
 else
@@ -37,7 +32,6 @@ else
     echo "#!/usr/bin/env bash" >> $default_file
     echo "set -x" >> $default_file
 fi
-
 SCRIPT=$(dialog --title "command input" \
                     --editbox "$default_file" 10 60 \
                     3>&1 1>&2 2>&3)
@@ -45,7 +39,6 @@ rm -rf $default_file
 if [ ! $? -eq 0 ] || [ ! "$SCRIPT" ]; then
     exit 1
 fi
-echo $SCRIPT
 mkdir -p /opt/boot
 if [ ! -e "$ScriptFile" ]; then
 cat > $ScriptFile <<EOF
@@ -53,7 +46,6 @@ $SCRIPT
 EOF
 chmod +x $ScriptFile
 fi
-
 cat > $ServiceFile <<EOF
 [Unit]
 Description=boot $ServiceN
