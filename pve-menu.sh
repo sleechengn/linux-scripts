@@ -2,8 +2,11 @@
 set -x
 
 if [ ! $EUID -eq 0 ]; then
-    dialog --msgbox "please exec script with root" 8 40
-    exit 1
+    if command -v sudo > /dev/null 2>&1; then
+        exec sudo $0 $*
+    else
+        exit 1
+    fi
 fi
 
 # 1. 加载虚拟机列表
