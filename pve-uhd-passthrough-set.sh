@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-
+set -x
 if [ "$1" ]; then
         VMID=$1
         EVDEV_MOUSE=$(find /dev/input/by-path|grep usb|grep event-mouse|head -n 1)
@@ -28,5 +28,27 @@ if [ "$1" ]; then
         qm set $VMID -tablet 0
         echo "please install https://github.com/sleechengn/pvevm-hooks-uhd and set romfile"
 else
-        echo "usage ./pve-uhd-passthrought-set.sh vmid"
+        # 1. 加载虚拟机列表
+        VMS=()
+        while read -r vmid vmname vmstatus; do
+                VMS+=("$vmid" "$vmname($vmstatus)")
+        done < <( qm list|sed 1d|awk '{print $1,$2,$3}')
+
+        # 2. 检查数组是否为空
+        if [ ${#VMS[@]} -eq 0 ]; then
+        dialog --msgbox "not found vm" 8 40
+        exit 1
+        fi
+
+        # 3. 传入数组，动态展现菜单
+        # "${VMS[@]}" 会将数组元素逐个安全展开
+        CHOICE=$(dialog --clear \
+                        --title "Virtual Machine List" \
+                        --menu "Please select which to run" 18 50 8 \
+                        "${VMS[@]}" 4>&1 1>&2 2>&4 4>&-)
+        if [ $? -eq 0 ] && [ "$CHOICE" ]; then
+                $0 $CHOICE
+        else
+                echo "usage $0 vmid"
+        fi
 fi
