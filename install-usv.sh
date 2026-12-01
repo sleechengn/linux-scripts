@@ -79,6 +79,6 @@ User=$UserName
 Type=simple
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target
 EOF
 systemctl --user enable -M $UserName@ --now $ServiceN
