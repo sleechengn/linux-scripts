@@ -8,60 +8,59 @@ if [ ! $EUID -eq 0 ]; then
     fi
 fi
 
+if ! command -v dialog > /dev/null 2>&1; then
+    if command -v apt > /dev/null 2>&1; then
+        apt install -y dialog
+    fi
+fi
 
+ServiceN=$(dialog --title "service" \
+                   --inputbox "service:" 8 45 "" \
+                   3>&1 1>&2 2>&3)
+ERR=$?
+if [ ! $ERR -eq 0 ] || [ ! "$ServerCN" ]; then
+    exit 1
+fi
 
+ServiceFile=/etc/systemd/system/$ServiceN.service
+ScriptFile=/opt/boot/$ServiceN
 
-default_file=$(mktemp)
-
-echo "qm list|grep running|awk '{print \$1}'|xargs -i qm stop {}" >> $default_file
-echo "poweroff" >> $default_file
-
-echo "#qm list|grep running|awk '{print \$1}'|grep -v 101|grep -v 103|xargs -i qm stop {}" >> $default_file
+if [ -e "$ScriptFile" ]; then
+    default_file=$ScriptFile
+else
+    default_file=$(mktemp)
+    echo "#!/usr/bin/env bash" >> $default_file
+    echo "set -x" >> $default_file
+fi
 
 SCRIPT=$(dialog --title "command input" \
                     --editbox "$default_file" 10 60 \
                     3>&1 1>&2 2>&3)
 rm -rf $default_file
-if [ ! $? -eq 0 ] || [ ! "$USER_INPUT" ]; then
+if [ ! $? -eq 0 ] || [ ! "$SCRIPT" ]; then
     exit 1
 fi
-echo $USER_INPUT
-mkdir -p /opt/udr
-if [ ! -e "/opt/udr/udr.sh" ]; then
-cat > /opt/udr/udr.sh <<EOF
-#!/usr/bin/env bash
-KEEP="true"
-while [ \$KEEP == "true" ]; do
-    sleep 2
-    if [ "\$(lsusb|grep -F '$USBID')" ]; then
-        echo "usb detected, keep" > /dev/null
-    else
-        $USER_INPUT
-        KEEP="false"
-    fi
-    sleep 1
-done
+echo $SCRIPT
+mkdir -p /opt/boot
+if [ ! -e "$ScriptFile" ]; then
+cat > $ScriptFile <<EOF
+$SCRIPT
 EOF
-chmod +x /opt/udr/udr.sh
+chmod +x $ScriptFile
 fi
 
-if [ ! -e "/etc/systemd/system/udr.service" ]; then
-cat > /etc/systemd/system/udr.service <<EOF
+cat > $ServiceFile <<EOF
 [Unit]
-Description=USB detect reboot
+Description=boot $ServiceN
 After=network.target
 
 [Service]
-ExecStart=/opt/udr/udr.sh
-WorkingDirectory=/opt/udr
+ExecStart=$ScriptFile
+WorkingDirectory=/opt/boot
 User=root
 Type=simple
-Restart=always
 
 [Install]
 WantedBy=multi-user.target
 EOF
-systemctl enable --now udr
-fi
-
-fi
+systemctl enable --now $ServiceN
