@@ -125,9 +125,6 @@ echo "info -----------------------------------"
 echo "ssid $NAME"
 echo "password $PASSWD"
 ip link set $IFNAME up
-#killall -9 wpa_supplicant
-#wpa_cli -i $IFNAME disconnect
-#iw dev $IFNAME disconnect
 SSID=$NAME
 eval "RSSID=\$'$SSID'"
 SSIDR=$(echo $RSSID|iconv -f gbk -t utf-8)
