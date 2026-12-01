@@ -26,16 +26,16 @@ fi
 ServiceFile=/etc/systemd/system/$ServiceN.service
 ScriptFile=/opt/boot/$ServiceN
 if [ -e "$ScriptFile" ]; then
-    default_file=$ScriptFile
+    DEFAULT_FILE=$ScriptFile
 else
-    default_file=$(mktemp)
-    echo "#!/usr/bin/env bash" >> $default_file
-    echo "set -x" >> $default_file
+    DEFAULT_FILE=$(mktemp)
+    echo "#!/usr/bin/env bash" >> $DEFAULT_FILE
+    echo "set -x" >> $DEFAULT_FILE
 fi
 SCRIPT=$(dialog --title "command input" \
-                    --editbox "$default_file" 10 60 \
+                    --editbox "$DEFAULT_FILE" 10 60 \
                     3>&1 1>&2 2>&3)
-rm -rf $default_file
+rm -rf $DEFAULT_FILE
 if [ ! $? -eq 0 ] || [ ! "$SCRIPT" ]; then
     exit 1
 fi
