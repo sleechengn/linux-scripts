@@ -81,4 +81,4 @@ Type=simple
 [Install]
 WantedBy=multi-user.target
 EOF
-systemctl --user enable --now $ServiceN
+systemctl --user enable -M $UserName@ --now $ServiceN
