@@ -63,7 +63,7 @@ if [ ! -e "$ScriptFile" ]; then
 cat > $ScriptFile <<EOF
 $SCRIPT
 EOF
-chown $UserName $ScriptFile
+chown $UserName:$GROUPN $ScriptFile
 chmod +x $ScriptFile
 fi
 
