@@ -30,7 +30,6 @@ ERR=$?
 if [ ! $ERR -eq 0 ] || [ ! "$ServiceN" ]; then
     exit 1
 fi
-
 if systemctl cat $ServiceN > /dev/null 2>&1; then
     systemctl stop $ServiceN
     systemctl disable $ServiceN
@@ -41,7 +40,6 @@ mkdir -p $HOME/.config/systemd/user
 chown -R $UserName:$GROUPN $HOME/.config
 ServiceFile=$HOME/.config/systemd/user/$ServiceN.service
 ScriptFile=/opt/boot/$ServiceN
-
 if [ -e "$ScriptFile" ]; then
     default_file=$ScriptFile
 else
@@ -49,7 +47,6 @@ else
     echo "#!/usr/bin/env bash" >> $default_file
     echo "set -x" >> $default_file
 fi
-
 SCRIPT=$(dialog --title "command input" \
                     --editbox "$default_file" 10 60 \
                     3>&1 1>&2 2>&3)
@@ -66,7 +63,6 @@ EOF
 chown $UserName:$GROUPN $ScriptFile
 chmod +x $ScriptFile
 fi
-
 cat > $ServiceFile <<EOF
 [Unit]
 Description=boot $ServiceN
