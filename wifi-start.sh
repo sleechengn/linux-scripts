@@ -102,13 +102,11 @@ else
 fi
 PASSWD=""
 if [ ! "$2" ]; then
-    
     PFILENAME=$HOME/.config/wifi/$(echo -n "$NAME"|md5sum|awk "{print \$1}")
     DEF_PASSWD=""
     if [ -e "$PFILENAME" ]; then
         DEF_PASSWD=$(< $PFILENAME)
     fi
-
     PASSWD=$(dialog --title "passwd" \
                    --inputbox "passwd:" 8 45 "$DEF_PASSWD" \
                    3>&1 1>&2 2>&3)
