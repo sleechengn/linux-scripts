@@ -18,7 +18,7 @@ ServiceN=$(dialog --title "service" \
                    --inputbox "service:" 8 45 "" \
                    3>&1 1>&2 2>&3)
 ERR=$?
-if [ ! $ERR -eq 0 ] || [ ! "$ServerCN" ]; then
+if [ ! $ERR -eq 0 ] || [ ! "$ServiceN" ]; then
     exit 1
 fi
 
