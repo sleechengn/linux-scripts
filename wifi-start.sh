@@ -96,6 +96,8 @@ if [ ! "$1" ]; then
             echo "please input ssid"
             exit 1
         fi
+    else
+        exit 1
     fi
 else
     NAME=$1
