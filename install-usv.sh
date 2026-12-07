@@ -30,9 +30,9 @@ ERR=$?
 if [ ! $ERR -eq 0 ] || [ ! "$ServiceN" ]; then
     exit 1
 fi
-if systemctl cat $ServiceN > /dev/null 2>&1; then
-    systemctl stop $ServiceN
-    systemctl disable $ServiceN
+if systemctl --user -M $UserName@ cat $ServiceN > /dev/null 2>&1; then
+    systemctl --user -M $UserName@ stop $ServiceN
+    systemctl --user -M $UserName@ disable $ServiceN
 fi
 HOME=$(getent passwd $UserName|awk -F : '{print $6}')
 GROUPN=$(id -g $UserName)
