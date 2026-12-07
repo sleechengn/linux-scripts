@@ -30,7 +30,7 @@ ERR=$?
 if [ ! $ERR -eq 0 ] || [ ! "$ServiceN" ]; then
     exit 1
 fi
-if systemctl --user -M $UserName@ cat $ServiceN > /dev/null 2>&1; then
+if systemctl --user -M $UserName@ list-unit-files $ServiceN.service > /dev/null 2>&1; then
     systemctl --user -M $UserName@ stop $ServiceN
     systemctl --user -M $UserName@ disable $ServiceN
 fi
