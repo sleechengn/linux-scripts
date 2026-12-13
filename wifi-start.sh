@@ -105,17 +105,18 @@ fi
 PASSWD=""
 if [ ! "$2" ]; then
     PFILENAME=$HOME/.config/wifi/$(echo -n "$NAME"|md5sum|awk "{print \$1}")
-    DEF_PASSWD=""
     if [ -e "$PFILENAME" ]; then
-        DEF_PASSWD=$(< $PFILENAME)
-    fi
-    PASSWD=$(dialog --title "passwd" \
-                   --inputbox "passwd:" 8 45 "$DEF_PASSWD" \
+        PASSWD=$(< $PFILENAME)
+    else
+        PASSWD=$(dialog --title "passwd" \
+                   --inputbox "passwd:" 8 45 "" \
                    3>&1 1>&2 2>&3)
-    echo "wifi passwd: $PASSWD"
-    if [ ! "$PASSWD" ]; then
-        echo "please input pwd"
-        exit 1
+        ERR=$?
+        echo "wifi passwd: $PASSWD"
+        if [ ! "$PASSWD" ] || [ ! $ERR -eq 0 ]; then
+            echo "please input pwd"
+            exit 1
+        fi
     fi
 else
     PASSWD=$2
@@ -142,7 +143,8 @@ while [ $SETTING_LOOP -eq 1 ] && [ $TRY_COUNT -lt 10 ]; do
         echo "connected"
         iw dev $IFNAME link
         dhclient $IFNAME
-        echo dhclient $?
+        ERR=$?
+        echo dhclient $ERR
         if [ ! "$(ip address|grep -F inet|grep -F $IFNAME)" ]; then
             echo connect failure
             exit 1
@@ -153,7 +155,11 @@ while [ $SETTING_LOOP -eq 1 ] && [ $TRY_COUNT -lt 10 ]; do
         SETTING_LOOP=0
         mkdir -p $HOME/.config/wifi
         PFILENAME=$HOME/.config/wifi/$(echo -n "$NAME"|md5sum|awk "{print \$1}")
-        echo -n "$PASSWD" > $PFILENAME
+        if [ $ERR -eq 0 ]; then
+            echo -n "$PASSWD" > $PFILENAME
+        else
+            if [ -e "$PFILENAME" ]; then rm -rf "$PFILENAME"; fi
+        fi
         exit 0
     else
         sleep 1
