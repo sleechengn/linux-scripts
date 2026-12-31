@@ -35,13 +35,18 @@ if [ ${#IFNAMES[@]} -eq 0 ]; then
     dialog --msgbox "not found dev" 8 40
     exit 1
 fi
-IFNAME=$(dialog --clear \
-                    --title "devices" \
-                    --menu "Please select which" 18 99 8 \
-                    "${IFNAMES[@]}" 4>&1 1>&2 2>&4 4>&-)
-ERR=$?
-if [ ! $ERR -eq 0 ] || [ ! "$IFNAME" ]; then
-    exit 1
+if [ "$1" ]; then
+    IFNAME=$IFNAMES[0]
+else
+    IFNAME=$(dialog --clear \
+                        --title "devices" \
+                        --menu "Please select which" 18 99 8 \
+                        "${IFNAMES[@]}" 4>&1 1>&2 2>&4 4>&-)
+
+    ERR=$?
+    if [ ! $ERR -eq 0 ] || [ ! "$IFNAME" ]; then
+        exit 1
+    fi
 fi
 NAME=""
 if [ ! "$1" ]; then
