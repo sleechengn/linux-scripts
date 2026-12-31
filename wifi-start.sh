@@ -36,7 +36,7 @@ if [ ${#IFNAMES[@]} -eq 0 ]; then
     exit 1
 fi
 if [ "$1" ]; then
-    IFNAME=$IFNAMES[0]
+    IFNAME=${IFNAMES[0]}
 else
     IFNAME=$(dialog --clear \
                         --title "devices" \
